@@ -68,7 +68,7 @@ func (c *Catalog) fieldValueFields(kind, interfaceType string) []string {
 	var fields []string
 	for _, ext := range c.definitions {
 		for _, item := range ext.Spec.FieldValues {
-			if item.TargetKind == kind && item.TargetType == interfaceType && !slices.Contains(fields, item.Field) {
+			if item.TargetKind == kind && (item.TargetType == "" || item.TargetType == interfaceType) && !slices.Contains(fields, item.Field) {
 				fields = append(fields, item.Field)
 			}
 		}
@@ -81,7 +81,7 @@ func (c *Catalog) fieldValueCount(field, kind, interfaceType, value string) int 
 	count := 0
 	for _, ext := range c.definitions {
 		for _, item := range ext.Spec.FieldValues {
-			if item.Field == field && item.TargetKind == kind && item.TargetType == interfaceType && slices.Contains(item.Values, value) {
+			if item.Field == field && item.TargetKind == kind && (item.TargetType == "" || item.TargetType == interfaceType) && slices.Contains(item.Values, value) {
 				count++
 			}
 		}

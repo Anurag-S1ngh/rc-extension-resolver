@@ -68,6 +68,44 @@ func TestValidateCondition_ValueOutsideFieldValues(t *testing.T) {
 	}
 }
 
+func TestValidateCondition_FieldValuesWithoutTargetType(t *testing.T) {
+	c := vocabularyCatalog(t, `
+  interfaceFields: [{name: mode, targetKind: widget, targetType: http}]
+  fieldValues:
+    - {field: interface.mode, targetKind: widget, values: [read]}
+`)
+	invalid, err := c.ValidateCondition(map[string]any{
+		"kind": "widget",
+		"interface": map[string]any{
+			"type": "http",
+			"mode": "bogus",
+		},
+	})
+	if err != nil {
+		t.Fatalf("validate: %v", err)
+	}
+	if invalid.Valid {
+		t.Fatal("value outside fieldValues accepted when targetType is omitted")
+	}
+	if len(invalid.Errors) == 0 || !strings.Contains(invalid.Errors[0], "interface.mode") {
+		t.Fatalf("expected error naming interface.mode, got %v", invalid.Errors)
+	}
+
+	valid, err := c.ValidateCondition(map[string]any{
+		"kind": "widget",
+		"interface": map[string]any{
+			"type": "http",
+			"mode": "read",
+		},
+	})
+	if err != nil {
+		t.Fatalf("validate valid: %v", err)
+	}
+	if !valid.Valid {
+		t.Fatalf("listed value rejected: %v", valid.Errors)
+	}
+}
+
 func TestValidateCondition_FieldValuesWalkArrayPaths(t *testing.T) {
 	c := vocabularyCatalog(t, `
   interfaceFields: [{name: operations, targetKind: widget, targetType: http}]
